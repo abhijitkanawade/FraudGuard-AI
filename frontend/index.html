@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FraudGuard AI</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,sans-serif;color:#eef2ff;background:radial-gradient(circle at 15% 0,#1d2a5c,transparent 55%),#070a14;padding:20px;max-width:1000px;margin:auto;min-height:100vh}
+h1{font-size:28px}h2{font-size:17px;margin-bottom:12px}p,small,label{color:#9aa6c8}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:14px}
+.card{background:#ffffff0d;border:1px solid #ffffff1a;border-radius:18px;padding:18px;box-shadow:0 20px 40px #0006;min-width:0}
+.big{font-size:32px;font-weight:700}
+label{display:block;font-size:13px;margin-top:8px}
+input,button{width:100%;padding:10px;border-radius:10px;border:1px solid #ffffff26;background:#0c1124;color:inherit;font:inherit}
+button{margin-top:14px;background:linear-gradient(90deg,#6d5cff,#15a3c7);border:0;cursor:pointer}
+.Low{color:#4ade80}.Medium{color:#fbbf24}.High{color:#fb7185}
+.bar{height:10px;border-radius:5px;background:currentColor;margin:4px 0 10px}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px;text-align:left;border-bottom:1px solid #ffffff14}
+</style>
+</head>
+<body>
+<h1>🛡️ FraudGuard AI</h1>
+<p>Real-time anomaly detection. Demo uses synthetic data only.</p>
+<p id="status">Checking API…</p>
+<div class="grid">
+<div class="card"><small>Demo transactions analyzed</small><div class="big" id="total">–</div></div>
+<div class="card"><small>Suspicious</small><div class="big High" id="suspicious">–</div></div>
+<div class="card"><small>Share flagged</small><div class="big Medium" id="percent">–</div></div>
+</div>
+<div class="grid">
+<form class="card" id="form">
+<h2>Check a transaction</h2>
+<label>Amount (₹)<input name="amount" type="number" value="25000" min="0" step="any" required></label>
+<label>Hour (0–23)<input name="hour" type="number" value="2" min="0" max="23" required></label>
+<label>Distance from home (km)<input name="distance_km" type="number" value="800" min="0" step="any" required></label>
+<label>Transactions in 24 hours<input name="txns_24h" type="number" value="14" min="0" required></label>
+<label>Merchant risk (0–1)<input name="merchant_risk" type="number" value="0.8" min="0" max="1" step="0.01" required></label>
+<button>Analyze</button>
+</form>
+<div class="card" aria-live="polite"><h2>Result</h2><div id="result"><p>Submit a transaction to see its risk.</p></div></div>
+<div class="card"><h2>Risk levels</h2><div id="chart"></div><small id="drift"></small></div>
+</div>
+<div class="card" style="margin-top:14px"><h2>Demo transaction history</h2><div class="scroll"><table><thead><tr><th>Amount</th><th>Hour</th><th>Km</th><th>Risk</th><th>Level</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+<script src="/frontend/app.js"></script>
+</body>
+</html>

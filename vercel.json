@@ -1,0 +1,8 @@
+{
+  "framework": null,
+  "functions": { "api/index.py": { "includeFiles": "{ml,models}/**" } },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index" },
+    { "source": "/", "destination": "/frontend/index.html" }
+  ]
+}
