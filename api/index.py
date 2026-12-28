@@ -1,12 +1,13 @@
 """FastAPI app, run by Vercel as a serverless function."""
 import json
 import sys
+import time
 from collections import deque
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from ml import core
@@ -14,6 +15,8 @@ from ml import core
 app = FastAPI(title="FraudGuard AI")
 MODEL = core.load()
 recent = deque(maxlen=500)  # per server instance only; resets on restart
+hits = {}  # client address -> times of recent requests (per instance)
+LIMIT = 30  # predictions per minute
 DEMO_X, _ = core.generate(n=300, seed=1)
 DEMO = [{**dict(zip(core.FEATURES, row.round(2).tolist())), **result}
         for row, result in zip(DEMO_X, core.score(MODEL, DEMO_X))]
@@ -27,8 +30,20 @@ class Transaction(BaseModel):
     merchant_risk: float = Field(ge=0, le=1)
 
 
+def rate_limit(request: Request):
+    client = request.headers.get("x-forwarded-for", "local").split(",")[0].strip()
+    now = time.time()
+    if len(hits) > 1000:
+        hits.clear()
+    times = [t for t in hits.get(client, []) if now - t < 60]
+    if len(times) >= LIMIT:
+        raise HTTPException(429, "Too many requests. Try again in a minute.")
+    hits[client] = times + [now]
+
+
 @app.post("/api/predict")
-def predict(tx: Transaction):
+def predict(tx: Transaction, request: Request):
+    rate_limit(request)
     row = [getattr(tx, name) for name in core.FEATURES]
     try:
         result = core.score(MODEL, [row])[0]

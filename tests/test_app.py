@@ -27,3 +27,9 @@ def test_prediction_ranks_odd_above_normal():
 
 def test_bad_input_is_rejected():
     assert client.post("/api/predict", json={**NORMAL, "hour": 30}).status_code == 422
+
+
+def test_rate_limit():
+    headers = {"x-forwarded-for": "203.0.113.9"}
+    codes = [client.post("/api/predict", json=NORMAL, headers=headers).status_code for _ in range(31)]
+    assert codes[-1] == 429
